@@ -3,10 +3,11 @@ import { AuthService } from './auth.service';
 import { Record } from './auth.dto';
 import { AuthGuard } from './auth.guard';
 import { Public } from './auth.decorator';
+import { UsersService } from 'src/users/users.service';
 
 @Controller('auth')
 export class AuthController {
-    constructor(private readonly authService: AuthService) {}
+    constructor(private readonly authService: AuthService, private usersService: UsersService) {}
 
     @Post('signin')
     @Public()
@@ -24,5 +25,11 @@ export class AuthController {
         return {
             message: "Welcome to My API"
         }
+    }
+
+    @Post('signup')
+    @Public()
+    signUp(@Body() data: Record<string, any>) {
+        return this.usersService.signUp(data)
     }
 }
