@@ -15,12 +15,15 @@ export class User {
     @Column()
     password: string
 
-    @Column()
+    @Column({ unique: true })
     username: string
+
+    @Column()
+    email: string
 
     @Column({ default: true, nullable: true })
     isActive: boolean
 
-    @OneToMany(type => Task, task => task.title)
+    @OneToMany(() => Task, (task) => task.user)
     tasks: Task[]
 }

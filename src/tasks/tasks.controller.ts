@@ -1,9 +1,10 @@
-import { Body, Controller, Delete, FileTypeValidator, FileValidator, Get, HttpStatus, MaxFileSizeValidator, Param, ParseFilePipe, ParseFilePipeBuilder, Post, Put, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, FileTypeValidator, FileValidator, Get, HttpStatus, MaxFileSizeValidator, Param, ParseFilePipe, ParseFilePipeBuilder, ParseIntPipe, Post, Put, Req, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { CreateTaskDto, UpdateTaskDto } from './dtos/create-task.dto';
 import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { Public } from 'src/auth/auth.decorator';
 import { FileSizeLimiter } from './validation/file-size.pipe';
+import { GetUser } from 'src/users/req-user.decorator';
 
 @Controller('tasks')
 export class TasksController {
@@ -11,12 +12,12 @@ export class TasksController {
     constructor(private readonly taskService: TasksService) {}
 
     @Get()
-    findAll() {
-        return this.taskService.findAll()
+    findAll(@GetUser() user: any) {
+        return this.taskService.findAll(user.id)
     }
 
     @Get(':id')
-    findOne(@Param('id') id: string) {
+    findOne(@Param('id', ParseIntPipe) id: number) {
         return this.taskService.findOne(id)
     }
 
@@ -27,12 +28,12 @@ export class TasksController {
     }
 
     @Delete(':id')
-    delete(@Param('id') id: string) {
+    delete(@Param('id', ParseIntPipe) id: number) {
         return this.taskService.delete(id)
     }
 
     @Put(':id')
-    update(@Param('id') id: string, updateData: UpdateTaskDto) {
+    update(@Param('id', ParseIntPipe) id: number, updateData: UpdateTaskDto) {
         return this.taskService.update(id, updateData)
     }
 

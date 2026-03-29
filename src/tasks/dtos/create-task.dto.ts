@@ -1,4 +1,4 @@
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { IsBoolean, IsDate, IsEnum, IsInt, IsNotEmpty, IsString } from "class-validator";
 import { PRIORITY, STATUS } from "../interfaces/task.interface";
 import { PartialType } from "@nestjs/mapped-types";
 
@@ -9,17 +9,16 @@ export class CreateTaskDto {
     @IsString()
     description: string;
 
-    @IsString()
-    dueDate: Date;
+    @IsInt()
+    id: number;
 
-    @IsEnum(STATUS)
-    status: STATUS;
+    @IsInt()
+    userId: number
 
-    @IsEnum(PRIORITY)
-    priority: PRIORITY;
+    @IsBoolean()
+    isComplete: boolean
 
-    id: string;
-
+    @IsDate()
     createdAt: Date;
 
 }

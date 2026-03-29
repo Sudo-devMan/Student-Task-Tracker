@@ -1,45 +1,36 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { PRIORITY, STATUS, TaskInterface } from './interfaces/task.interface';
-import { generateId } from 'src/utils/id.generator';
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Task } from "src/users/entities/task.entity";
+import { Repository } from "typeorm";
+import { CreateTaskDto, UpdateTaskDto } from "./dtos/create-task.dto";
 
 @Injectable()
 export class TasksService {
-    private tasks: TaskInterface[] = [];
+    constructor(@InjectRepository(Task) private tasksRepository: Repository<Task>) {}
 
-    findAll(): TaskInterface[] {
-        return this.tasks
+    findAll(userId: number): Promise<Task[]> {
+        return this.tasksRepository.find({ where: {userId} })
     }
 
-    findOne(id: string): TaskInterface | undefined {
-        return this.tasks.find(task => task.id === id)
+    findOne(id: number): Promise<Task | null> {
+        return this.tasksRepository.findOne({ where: {id} })
     }
 
-    create(taskData: TaskInterface): TaskInterface {
-        if (!taskData.title) {
-            throw new BadRequestException('task requires title')
+    async create(dto: CreateTaskDto) {
+        const task = this.tasksRepository.create(dto)
+        return this.tasksRepository.save(task)
+    }
+
+    async update(id: number, dto: UpdateTaskDto): Promise<Task> {
+        const task = await this.findOne(id)
+        const updated = {
+            ...task,
+            ...dto
         }
-        const newTask: TaskInterface = {
-            id: generateId(),
-            createdAt: new Date(),
-            status: STATUS.pending,
-            description: taskData.description ?? '',
-            priority: taskData.priority ?? PRIORITY.low,
-            title: taskData.title,
-            dueDate: taskData.dueDate ?? new Date()
-        }
-        this.tasks.push(newTask)
-        return newTask
+        return this.tasksRepository.save(updated)
     }
 
-    update(id: string, updateData: Partial<TaskInterface>) {
-        this.tasks.map(task => task.id === id ? {...task, ...updateData} : task)
-        return this.tasks.find(task => task.id === id)
-    }
-
-    delete(id: string) {
-        const task = this.tasks.find(t => t.id === id);
-        if (!task) {throw new NotFoundException('Task not found')}
-        const newTasks = this.tasks.filter(t => t.id !== id)
-        return newTasks
+    async delete(id: number) {
+        return await this.tasksRepository.delete(id)
     }
 }

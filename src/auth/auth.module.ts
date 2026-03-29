@@ -21,7 +21,7 @@ import { AuthGuard } from './auth.guard';
     JwtModule.register({
       global: true,
       secret: jwtOptions.secret,
-      signOptions: { expiresIn: '120s' }
+      signOptions: { expiresIn: '3600s' }
     })
   ]
 })
